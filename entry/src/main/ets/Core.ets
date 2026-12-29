@@ -59,7 +59,23 @@ class Core {
   // 皮们
   skinNodes:Array<Node> = []
   // 游戏状态
-  status:Status = Status.paused
+  private gameStatus: Status = Status.paused
+
+  get status(): Status {
+    return this.gameStatus
+  }
+
+  set status(value: Status) {
+    if (this.gameStatus == value) {
+      return
+    }
+    this.gameStatus = value
+    if (value == Status.playing) {
+      this.displaySync.start()
+    } else {
+      this.displaySync.stop()
+    }
+  }
 
   private constructor() {
     // 参数初始化
@@ -132,7 +148,6 @@ class Core {
       max: this.frameRate
     })
     this.displaySync.on("frame", displaySyncCallback_frame)
-    this.displaySync.start()
   }
 
   // 更新蛇，返回值为此次移动是否做了贴紧网格的操作
